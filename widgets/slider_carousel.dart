@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../../core/widgets/app_error_banner.dart';
 import '../providers/sliders_provider.dart';
 import 'slider_card.dart';
 import 'slider_skeleton.dart';
@@ -32,6 +33,16 @@ class _SliderCarouselState extends State<SliderCarousel> {
       builder: (context, provider, child) {
         final slides = provider.slider?.slides ?? [];
         final bool showLoading = provider.isLoading && slides.isEmpty;
+
+        if (provider.error != null) {
+          return AppErrorBanner(
+            message: provider.error!,
+            onRetry: () => provider.loadSlider(
+              widget.systemName ?? provider.slider?.systemName ?? '',
+              refresh: true,
+            ),
+          );
+        }
 
         if (showLoading) {
           return SizedBox(
