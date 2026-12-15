@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_html/flutter_html.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../../../core/utils/helpers.dart';
+import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_web_view/app_web_view_screen.dart';
 import '../models/slider_model.dart';
 
 class SliderDetailSheet extends StatefulWidget {
@@ -145,6 +150,10 @@ class _SliderDetailSheetState extends State<SliderDetailSheet> {
                   child: const Center(child: CircularProgressIndicator(strokeWidth: 2)),
                 );
               },
+              errorBuilder: (context, error, stack) => const SizedBox(
+                height: 280,
+                child: Center(child: Text('No image available')),
+              ),
             ),
           ),
         ).animate().fadeIn(duration: 400.ms).scale(begin: const Offset(0.98, 0.98)),
@@ -174,6 +183,9 @@ class _SliderDetailSheetState extends State<SliderDetailSheet> {
               hasHtmlContent
                   ? Html(
                       data: description,
+                      onLinkTap: (url, attributes, element) {
+                        if (url != null) _openLink(url);
+                      },
                       style: {
                         'html': Style(
                           margin: Margins.zero,
@@ -206,6 +218,13 @@ class _SliderDetailSheetState extends State<SliderDetailSheet> {
                         fontWeight: FontWeight.w400,
                       ),
                     ).animate().fadeIn(delay: 300.ms).slideY(begin: 0.05, end: 0),
+              if (widget.slide.url.trim().isNotEmpty) ...[
+                const SizedBox(height: 20),
+                AppButton(
+                  label: 'Learn more',
+                  onPressed: () => _openLink(widget.slide.url),
+                ),
+              ],
             ],
           ),
         ),
@@ -215,5 +234,32 @@ class _SliderDetailSheetState extends State<SliderDetailSheet> {
 
   bool _containsHtml(String value) {
     return value.contains('<') && value.contains('>');
+  }
+
+  Future<void> _openLink(String value) async {
+    final base = Uri.tryParse(dotenv.env['API_ROUTE'] ?? '');
+    final link = Uri.tryParse(value);
+    final uri = link == null ? null : base?.resolveUri(link);
+    if (uri == null || !uri.hasAuthority ||
+        (uri.scheme != 'https' && uri.scheme != 'http')) {
+      showNativeSnackBar('This link is not available.', Colors.redAccent);
+      return;
+    }
+    try {
+      if (widget.slide.target == '_blank') {
+        if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+          throw Exception('Unable to open news link');
+        }
+      } else {
+        await AppWebViewScreen.navigateTo(
+          context,
+          url: uri.toString(),
+          title: widget.slide.title,
+        );
+      }
+    } on Exception catch (error) {
+      debugPrint('Unable to open news link: $error');
+      showNativeSnackBar('Unable to open this link.', Colors.redAccent);
+    }
   }
 }

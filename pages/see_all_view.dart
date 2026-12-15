@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../../core/widgets/app_error_state.dart';
 import '../providers/sliders_provider.dart';
 import '../widgets/slider_card.dart';
 import '../widgets/slider_skeleton.dart';
@@ -56,6 +57,12 @@ class _SeeAllViewState extends State<SeeAllView> {
       ),
       body: Consumer<SlidersProvider>(
         builder: (context, provider, child) {
+          if (provider.error != null) {
+            return AppErrorState(
+              message: provider.error!,
+              onRetry: () => provider.loadSlider(widget.systemName, refresh: true),
+            );
+          }
           if (provider.isLoading && provider.slider == null) {
             return ListView.builder(
               padding: const EdgeInsets.all(16),

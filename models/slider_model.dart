@@ -4,6 +4,8 @@ class SlideModel {
   final String description;
   final String summary;
   final String imageUrl;
+  final String url;
+  final String target;
 
   SlideModel({
     required this.id,
@@ -11,6 +13,8 @@ class SlideModel {
     required this.description,
     required this.summary,
     required this.imageUrl,
+    this.url = '',
+    this.target = '',
   });
 
   factory SlideModel.fromJson(Map<String, dynamic> json) {
@@ -20,6 +24,8 @@ class SlideModel {
       description: (json['description'] ?? '').toString(),
       summary: (json['summary'] ?? '').toString(),
       imageUrl: (json['mainimageUrl'] ?? '').toString(),
+      url: (json['url'] ?? '').toString(),
+      target: (json['target'] ?? '').toString(),
     );
   }
 }
