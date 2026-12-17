@@ -1,6 +1,6 @@
 import '../../../core/services/base_api_service.dart';
+import '../../../core/services/passenger_public_api.dart';
 import '../models/slider_model.dart';
-import '../../home/services/passenger_public_api.dart';
 
 class SlidersService extends BaseApiService {
   static const String _route = '/slider/v1/sliders';
@@ -16,7 +16,10 @@ class SlidersService extends BaseApiService {
         'refresh': refresh,
         'params': {
           'include': 'slides.files',
-          'filter': {'field': 'system_name', 'order':{'sortOrder':"asc"}}
+          'filter': {
+            'field': 'system_name',
+            'order': {'sortOrder': "asc"},
+          },
         },
       };
 
@@ -27,7 +30,7 @@ class SlidersService extends BaseApiService {
               refresh: refresh,
             )
           : await show(_route, systemName, config);
-      
+
       if (response == null) return null;
 
       dynamic data;
@@ -50,7 +53,7 @@ class SlidersService extends BaseApiService {
       if (data is Map<String, dynamic>) {
         return SliderModel.fromJson(data);
       }
-      
+
       return null;
     } catch (e) {
       print('❌ SlidersService Error: $e');
